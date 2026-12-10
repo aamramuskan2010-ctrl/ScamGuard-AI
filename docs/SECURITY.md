@@ -149,6 +149,13 @@ Every response sets:
 `X-Powered-By` is disabled. `trust proxy` is opt-in (`TRUST_PROXY`), so rate limiting uses the
 real client IP only when you explicitly run behind a proxy.
 
+**Live check (10 Dec 2026, Vercel):** HTML responses returned the SPA CSP plus
+`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: no-referrer` and the expected `Permissions-Policy`; `/api/health` returned
+the API CSP. The served entry bundle was searched for `GEMINI_API_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_SAFE_BROWSING_KEY`, `URLHAUS_AUTH_KEY`, `AIzaSy` and
+`service_role` with no matches.
+
 ## 9. Rate limiting and abuse
 
 - In-memory fixed-window buckets per scope + identity (user id when signed in, otherwise IP).

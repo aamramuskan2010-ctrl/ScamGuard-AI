@@ -14,6 +14,10 @@ Gemini / Google Safe Browsing / URLhaus / Supabase integrations. Missing credent
 > exports, localization and UI are fully implemented and tested. Live AI and threat-intel
 > calls are implemented but cannot be exercised without your own API keys. No accuracy
 > figure is published because none has been measured on real-world traffic.
+>
+> **Live demo:** <https://scamguard-ai-rosy.vercel.app> — verified on 10 Dec 2026. The Vercel
+> deployment runs the same Express app in a container. It uses ephemeral SQLite storage and
+> disables OCR (see [Deployment](#deployment)); configure Supabase for durable data.
 
 ---
 
@@ -105,6 +109,9 @@ Every report includes:
 - Account settings: name, locale, privacy mode (`storeContent`), service status, account deletion.
 - Responsive glassmorphism UI (navy / electric blue / violet) with light/dark-safe tokens,
   keyboard-accessible dialogs and reduced-motion-friendly transitions.
+- Route-level code splitting: the landing page loads eagerly; every scanner, report and
+  settings screen is a lazy chunk. The production entry bundle is ~237 kB (~73 kB gzip), and
+  the chart-heavy dashboard is isolated in its own ~419 kB (~115 kB gzip) chunk.
 
 ---
 
@@ -242,10 +249,20 @@ benchmark.
 
 ## Deployment
 
+**Verified live:** <https://scamguard-ai-rosy.vercel.app> (Vercel, container runtime, production
+target). `/api/health` returns JSON, `/` and deep SPA links return the app shell, registration,
+login, message/URL scanning, history and report retrieval were exercised against the live URL.
+Security headers are present on HTML responses and the served JavaScript contains no API keys.
+
 A multi-stage [Dockerfile](./Dockerfile) builds the client and server and runs as a non-root
 user. [render.yaml](./render.yaml) is a starting point for Render (Docker + persistent disk).
-Step-by-step options for Docker, Render and split frontend/API hosting are in
+Step-by-step options for Docker, Render, Vercel and split frontend/API hosting are in
 [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
+
+> **Vercel caveat:** the serverless/container demo cannot provide durable storage or OCR.
+> SQLite lives on `/tmp` (ephemeral across cold starts) and `ENABLE_OCR` defaults to `false`
+> on Vercel. For a real deployment use Render/Docker with a persistent disk or configure
+> `DB_DRIVER=supabase` with a Supabase project.
 
 Production checklist: set `NODE_ENV=production`, `CLIENT_ORIGIN` to your real origin,
 `TRUST_PROXY=true` behind a proxy, `SECURE_COOKIES=true` on HTTPS, mount a persistent volume at
@@ -261,6 +278,7 @@ Production checklist: set `NODE_ENV=production`, `CLIENT_ORIGIN` to your real or
 - [Testing guide](./docs/TESTING.md)
 - [Deployment guide](./docs/DEPLOYMENT.md)
 - [Evaluation matrix](./docs/EVALUATION.md)
+- [Competition submission checklist](./docs/SUBMISSION.md)
 
 ---
 

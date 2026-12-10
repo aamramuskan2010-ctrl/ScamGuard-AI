@@ -111,7 +111,35 @@ Run the app (`npm run dev:server` + `npm run dev:client`) and verify:
 
 ---
 
-## 4. Adding tests
+## 4. Live deployment smoke test (10 Dec 2026)
+
+Run against <https://scamguard-ai-rosy.vercel.app> after each deployment. All checks below were
+executed and passed on the date shown; re-run them rather than assuming they still hold.
+
+| Check | Expected / observed |
+| --- | --- |
+| `GET /api/health` | `200`, JSON status `ok` |
+| `GET /` and `GET /awareness` | `200`, same app shell (SPA fallback) |
+| Security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA |
+| Register → `/api/auth/me` | Session cookie accepted, user returned |
+| Phishing message | `99 / critical`, 10 evidence items, `ai.status=unavailable` |
+| Benign message | `8 / low` |
+| URL scan | `17 / low`, DNS resolved, Safe Browsing and URLhaus `unavailable` without keys |
+| History / report detail | Persisted and readable by the same user |
+| Unauthenticated history | `401 AUTH_REQUIRED` |
+| Cross-origin write | `403 ORIGIN_REJECTED` |
+| Invalid / private URL | `400 INVALID_URL` / `400 UNSAFE_OR_INVALID_URL` |
+| Screenshot with OCR off | `503 OCR_DISABLED` |
+| Unknown API | `404 NOT_FOUND` JSON |
+| Served JS | No `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_SAFE_BROWSING_KEY`, `URLHAUS_AUTH_KEY`, `AIzaSy`, `service_role` |
+
+Because Vercel uses `/tmp` for SQLite, a history check must run within the same warm instance;
+data can disappear on a cold start. That is a documented demo limitation, not a passing
+persistence guarantee.
+
+---
+
+## 5. Adding tests
 
 - Engine behaviour: add a case to `analysis.test.ts` with the smallest input that exercises the rule.
   Assert the report shape and the relevant evidence/technique — avoid asserting one exact score unless
@@ -125,7 +153,7 @@ Run the app (`npm run dev:server` + `npm run dev:client`) and verify:
 
 ---
 
-## 5. CI example
+## 6. CI example
 
 ```yaml
 name: ci

@@ -5,8 +5,41 @@ React SPA from `client/dist`. Storage is SQLite by default (one file on a persis
 Supabase/Postgres. Everything except Node and npm is optional; without API keys the app runs
 on the deterministic engine and reports integrations as unavailable.
 
-> This document describes how to deploy. No deployment is performed for you, and no hosted URL
-> is implied. You need your own hosting account and, optionally, your own API keys.
+> This document describes how to deploy. The current verified deployment is
+> <https://scamguard-ai-rosy.vercel.app> (Vercel container runtime). It is a **demo
+> deployment**: SQLite is stored under `/tmp` and OCR is disabled, so data does not survive
+> cold starts. For durable production storage use Render/Docker with a persistent disk or
+> Supabase. See [Actual verification](#actual-verification-10-dec-2026).
+
+---
+
+## Actual verification (10 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| Vercel production deployment | `https://scamguard-ai-rosy.vercel.app` — READY |
+| `GET /api/health` | `200` JSON `{"status":"ok",...}` |
+| `/` and `/awareness` | `200` app shell (SPA fallback works) |
+| Security headers | API CSP `default-src 'none'`; SPA CSP `default-src 'self'`; HSTS, `nosniff`, `DENY`, `no-referrer` present |
+| Register / login / session | Passed; `/api/auth/me` returns the account |
+| Message scan | Phishing sample `99 / critical`, 10 evidence items, `ai.status=unavailable` |
+| Benign message | `8 / low` |
+| URL scan | `17 / low`; DNS resolved; Safe Browsing `unavailable`; URLhaus `unavailable` (no Auth-Key) |
+| History + report detail | Persisted and retrieved in the same instance |
+| Unknown API route | `404` JSON error |
+| Unauthenticated history | `401 AUTH_REQUIRED` |
+| Cross-origin write | `403 ORIGIN_REJECTED` |
+| Invalid / private URL | `400 INVALID_URL` / `400 UNSAFE_OR_INVALID_URL` |
+| Screenshot with OCR disabled | `503 OCR_DISABLED` (honest state) |
+| Secrets in served JS | None (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_SAFE_BROWSING_KEY`, `URLHAUS_AUTH_KEY`, `AIzaSy`, `service_role` all absent) |
+| Docker build | Not run — Docker is not installed on the verification machine |
+| Render deployment | Not run — no Render account/token was available |
+| GitHub push | **Blocked** — authenticated account has pull-only access to `aamramuskan2010-ctrl/ScamGuard-AI` (403) |
+
+Vercel project environment variables set for production: `PORT`, `DATA_DIR=/tmp/scamguard`,
+`ENABLE_OCR=false`, `TRUST_PROXY=true`, `SECURE_COOKIES=true`, `CLIENT_ORIGIN`, plus optional
+intel toggles. Gemini, Safe Browsing, URLhaus Auth-Key and Supabase credentials are not
+configured, so those integrations correctly report `unavailable`.
 
 ---
 
@@ -83,6 +116,25 @@ Notes:
 - OCR downloads Tesseract language data on first use; give the container outbound network if you
   enable screenshots, or pre-bake the data into the image.
 - Set `PDF_FONT_PATH` and add a Unicode font to the image if you need Devanagari/Telugu PDFs.
+
+### Vercel (container runtime)
+
+The repository includes a minimal [`vercel.json`](../vercel.json) that deploys the same
+`Dockerfile` as a Vercel **container service** and rewrites every path to it. This is how the
+verified demo at <https://scamguard-ai-rosy.vercel.app> is deployed.
+
+```bash
+npx vercel link --project scamguard-ai
+npx vercel env add DATA_DIR production --value /tmp/scamguard
+npx vercel env add ENABLE_OCR production --value false
+npx vercel deploy --prod --yes
+```
+
+The `.vercelignore` keeps `.git`, secrets, local databases and build output out of the upload.
+Do not move `functions`, `buildCommand`, `installCommand` or `outputDirectory` to the top level
+of `vercel.json` while `services` is present — Vercel rejects that combination. On Vercel,
+SQLite is ephemeral and OCR is off by default; use Supabase (section 5) for durable data and a
+long-running host if you need OCR.
 
 ---
 
