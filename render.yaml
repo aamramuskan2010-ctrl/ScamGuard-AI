@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: scamguard-ai
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: DB_DRIVER
+        value: sqlite
+      # Set to the public URL of this service, e.g. https://scamguard-ai.onrender.com
+      - key: CLIENT_ORIGIN
+        sync: false
+      # Optional integrations — leave unset to run on the deterministic engine.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_SAFE_BROWSING_KEY
+        sync: false
+      - key: ENABLE_URLHAUS
+        value: "true"
+    disk:
+      name: scamguard-data
+      mountPath: /data
+      sizeGB: 1

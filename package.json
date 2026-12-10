@@ -1,0 +1,20 @@
+{
+  "name": "scamguard-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ScamGuard AI - explainable AI scam detection platform",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "eval": "npm --prefix server run eval",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

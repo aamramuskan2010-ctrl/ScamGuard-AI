@@ -1,0 +1,19 @@
+# Vercel deploys this project as a container service (see vercel.json), using
+# the same multi-stage Dockerfile as Render/Docker.
+# Keep the source and lockfiles; exclude local artifacts and secrets.
+.git
+.github
+**/node_modules
+**/dist
+server/data
+server/.tmp-test-data
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+.vercel
+docs
+README.md
+render.yaml
