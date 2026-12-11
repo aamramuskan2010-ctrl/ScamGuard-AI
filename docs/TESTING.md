@@ -111,7 +111,7 @@ Run the app (`npm run dev:server` + `npm run dev:client`) and verify:
 
 ---
 
-## 4. Live deployment smoke test (10 Dec 2026)
+## 4. Live deployment smoke test (10 Dec 2026, UI re-verified 11 Dec 2026)
 
 Run against <https://scamguard-ai-rosy.vercel.app> after each deployment. All checks below were
 executed and passed on the date shown; re-run them rather than assuming they still hold.
@@ -121,6 +121,7 @@ executed and passed on the date shown; re-run them rather than assuming they sti
 | `GET /api/health` | `200`, JSON status `ok` |
 | `GET /` and `GET /awareness` | `200`, same app shell (SPA fallback) |
 | Security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA |
+| Client navigation | Landing → Sign in, message scanner → URL scanner, `/app` → `/login?next=%2Fapp` all render; no React error |
 | Register → `/api/auth/me` | Session cookie accepted, user returned |
 | Phishing message | `99 / critical`, 10 evidence items, `ai.status=unavailable` |
 | Benign message | `8 / low` |
@@ -191,3 +192,5 @@ jobs:
 | Screenshot test fails with `OCR_DISABLED` | Expected: OCR is off in tests. Assert the disabled path. |
 | PDF exports show boxes for Hindi/Telugu | Set `PDF_FONT_PATH` to a TTF with Devanagari/Telugu glyphs (e.g. Nirmala UI, Noto Sans Devanagari). |
 | Client typecheck fails after adding UI | `tsconfig` uses `strict` + `noUncheckedIndexedAccess`; index with a fallback or narrow first. |
+| "Something went wrong" with React error #426 | A `lazy()` route suspended without a `<Suspense>` boundary. Both `App.tsx` and `AppShell.tsx` now provide one; do not remove them when adding routes. |
+| "Failed to load module script … MIME type text/html" after a deploy | An open tab is still running the previous bundle and requesting old chunk hashes. Hard-reload the page once; the new `index.html` points at the new hashes. |
