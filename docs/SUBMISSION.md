@@ -9,7 +9,7 @@ results before submitting; do not mark an item complete if the live check fails.
 | --- | --- |
 | Project | ScamGuard AI — explainable scam detection |
 | Live demo | <https://scamguard-ai-rosy.vercel.app> |
-| Repository | <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI> (`main` @ `8ff9432`) |
+| Repository | <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI> (`main`) |
 | Stack | React + TypeScript SPA, Express + TypeScript API, SQLite/Supabase, optional Gemini / Safe Browsing / URLhaus |
 | Languages | English, Hindi, Telugu (including Romanized input) |
 
@@ -45,7 +45,7 @@ results before submitting; do not mark an item complete if the live check fails.
 | PDF export | **Live** | Same-origin authenticated download |
 | Docker image | **Not built here** | Docker is not installed on the verification machine |
 | Render deployment | **Not performed** | No Render account/token available |
-| GitHub push | **Pushed** | `main` is on GitHub at commit `8ff9432` |
+| GitHub push | **Pushed** | `main` is on GitHub; all commits authored by `Aamra Muskan` |
 
 ## Submission checklist
 
@@ -70,7 +70,8 @@ results before submitting; do not mark an item complete if the live check fails.
 
 The source is pushed to <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI>. The active
 `gh` account on this machine is `aamramuskan2010-ctrl` (the owner); `abbujani` remains stored
-as a second account.
+as a second account. All commits on `main` are authored and committed as **Aamra Muskan**
+using the owner account's GitHub noreply address.
 
 Future changes:
 
