@@ -1,7 +1,7 @@
 # Competition submission checklist
 
-Status captured on **10 Dec 2026**. Re-verify dated results before submitting; do not mark an
-item complete if the live check fails.
+Status captured on **11 Dec 2026** (live deployment verified 10 Dec 2026). Re-verify dated
+results before submitting; do not mark an item complete if the live check fails.
 
 ## Identity
 
@@ -9,7 +9,7 @@ item complete if the live check fails.
 | --- | --- |
 | Project | ScamGuard AI — explainable scam detection |
 | Live demo | <https://scamguard-ai-rosy.vercel.app> |
-| Repository | <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI> (push pending — see below) |
+| Repository | <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI> (`main` @ `8ff9432`) |
 | Stack | React + TypeScript SPA, Express + TypeScript API, SQLite/Supabase, optional Gemini / Safe Browsing / URLhaus |
 | Languages | English, Hindi, Telugu (including Romanized input) |
 
@@ -45,7 +45,7 @@ item complete if the live check fails.
 | PDF export | **Live** | Same-origin authenticated download |
 | Docker image | **Not built here** | Docker is not installed on the verification machine |
 | Render deployment | **Not performed** | No Render account/token available |
-| GitHub push | **Blocked** | Authenticated account `abbujani` has pull-only access to the target repo (403) |
+| GitHub push | **Pushed** | `main` is on GitHub at commit `8ff9432` |
 
 ## Submission checklist
 
@@ -59,36 +59,30 @@ item complete if the live check fails.
 - [x] Live Vercel deployment verified end-to-end
 - [x] No secrets in served bundles or git history
 - [x] README, API, database, security, testing, deployment and evaluation docs
-- [ ] Push source to the target GitHub repository (needs write access)
+- [x] Push source to the target GitHub repository
 - [ ] Configure Gemini / Safe Browsing / URLhaus keys for live integration demos
 - [ ] Configure Supabase for durable persistence (required for serious production use)
 - [ ] Build and smoke-test the Docker image on a machine with Docker
 - [ ] Deploy the persistent-disk version (Render/Docker) if durability is required
 - [ ] Re-run the live smoke test after the final deployment
 
-## How to finish the GitHub push
+## GitHub repository
 
-The local repository already has one commit on `main`. The authenticated GitHub account does
-not have write permission to `aamramuskan2010-ctrl/ScamGuard-AI`.
+The source is pushed to <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI>. The active
+`gh` account on this machine is `aamramuskan2010-ctrl` (the owner); `abbujani` remains stored
+as a second account.
 
-Either:
+Future changes:
 
-1. Sign in to GitHub as the repository owner (or a collaborator with write access) and push:
+```bash
+git add -A
+git commit -m "describe the change"
+git push
+```
 
-   ```bash
-   git push -u origin main
-   ```
-
-2. Or grant `abbujani` write access to the repository, then push.
-
-3. Or provide a fine-grained token for the owner account and push with it:
-
-   ```bash
-   git remote set-url origin https://<token>@github.com/aamramuskan2010-ctrl/ScamGuard-AI.git
-   git push -u origin main
-   ```
-
-Never commit the token; remove it from the remote URL afterwards.
+The Vercel demo was deployed from the local working tree with the Vercel CLI. It is not yet
+connected to the GitHub repository for automatic deployments; connect it in the Vercel project
+settings if you want each push to deploy automatically.
 
 ## Reproduce the verification
 

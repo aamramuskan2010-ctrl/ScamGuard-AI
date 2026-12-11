@@ -34,7 +34,7 @@ on the deterministic engine and reports integrations as unavailable.
 | Secrets in served JS | None (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_SAFE_BROWSING_KEY`, `URLHAUS_AUTH_KEY`, `AIzaSy`, `service_role` all absent) |
 | Docker build | Not run — Docker is not installed on the verification machine |
 | Render deployment | Not run — no Render account/token was available |
-| GitHub push | **Blocked** — authenticated account has pull-only access to `aamramuskan2010-ctrl/ScamGuard-AI` (403) |
+| GitHub push | Pushed to `main` at commit `8ff9432` |
 
 Vercel project environment variables set for production: `PORT`, `DATA_DIR=/tmp/scamguard`,
 `ENABLE_OCR=false`, `TRUST_PROXY=true`, `SECURE_COOKIES=true`, `CLIENT_ORIGIN`, plus optional

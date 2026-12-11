@@ -18,6 +18,8 @@ Gemini / Google Safe Browsing / URLhaus / Supabase integrations. Missing credent
 > **Live demo:** <https://scamguard-ai-rosy.vercel.app> — verified on 10 Dec 2026. The Vercel
 > deployment runs the same Express app in a container. It uses ephemeral SQLite storage and
 > disables OCR (see [Deployment](#deployment)); configure Supabase for durable data.
+>
+> **Source:** <https://github.com/aamramuskan2010-ctrl/ScamGuard-AI>
 
 ---
 
