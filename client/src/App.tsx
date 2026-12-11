@@ -5,6 +5,7 @@ import { LocaleProvider } from './context/LocaleContext';
 import { ConfigProvider } from './context/ConfigContext';
 import { ToastProvider } from './context/ToastContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { RouteFallback } from './components/RouteFallback';
 import { AppShell } from './components/layout/AppShell';
 import { RequireAuth } from './components/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
@@ -35,17 +36,6 @@ const AwarenessPage = lazy(() => import('./pages/AwarenessPage').then((m) => ({ 
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
-function RouteFallback() {
-  return (
-    <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-live="polite">
-      <div className="flex flex-col items-center gap-3 text-slate-300">
-        <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-slate-100" aria-hidden="true" />
-        <span className="text-sm">Loading page…</span>
-      </div>
-    </div>
-  );
-}
-
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -63,59 +53,61 @@ export default function App() {
             <ConfigProvider>
               <ToastProvider>
                 <ScrollToTop />
-                <Routes>
-                  <Route path="/" element={<LandingPage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<RegisterPage />} />
-                  <Route path="/awareness" element={<AwarenessPage standalone />} />
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/awareness" element={<AwarenessPage standalone />} />
 
-                  <Route path="/app" element={<AppShell />}>
-                    <Route
-                      index
-                      element={
-                        <RequireAuth>
-                          <DashboardPage />
-                        </RequireAuth>
-                      }
-                    />
-                    <Route path="scan/message" element={<MessageScannerPage />} />
-                    <Route path="scan/url" element={<UrlScannerPage />} />
-                    <Route path="scan/email" element={<EmailScannerPage />} />
-                    <Route path="scan/screenshot" element={<ScreenshotScannerPage />} />
-                    <Route path="scan/offer" element={<OfferScannerPage />} />
-                    <Route path="assistant" element={<AssistantPage />} />
-                    <Route path="awareness" element={<AwarenessPage />} />
-                    <Route
-                      path="reports"
-                      element={
-                        <RequireAuth>
-                          <ReportsPage />
-                        </RequireAuth>
-                      }
-                    />
-                    <Route
-                      path="reports/:id"
-                      element={
-                        <RequireAuth>
-                          <ReportDetailPage />
-                        </RequireAuth>
-                      }
-                    />
-                    <Route
-                      path="settings"
-                      element={
-                        <RequireAuth>
-                          <SettingsPage />
-                        </RequireAuth>
-                      }
-                    />
+                    <Route path="/app" element={<AppShell />}>
+                      <Route
+                        index
+                        element={
+                          <RequireAuth>
+                            <DashboardPage />
+                          </RequireAuth>
+                        }
+                      />
+                      <Route path="scan/message" element={<MessageScannerPage />} />
+                      <Route path="scan/url" element={<UrlScannerPage />} />
+                      <Route path="scan/email" element={<EmailScannerPage />} />
+                      <Route path="scan/screenshot" element={<ScreenshotScannerPage />} />
+                      <Route path="scan/offer" element={<OfferScannerPage />} />
+                      <Route path="assistant" element={<AssistantPage />} />
+                      <Route path="awareness" element={<AwarenessPage />} />
+                      <Route
+                        path="reports"
+                        element={
+                          <RequireAuth>
+                            <ReportsPage />
+                          </RequireAuth>
+                        }
+                      />
+                      <Route
+                        path="reports/:id"
+                        element={
+                          <RequireAuth>
+                            <ReportDetailPage />
+                          </RequireAuth>
+                        }
+                      />
+                      <Route
+                        path="settings"
+                        element={
+                          <RequireAuth>
+                            <SettingsPage />
+                          </RequireAuth>
+                        }
+                      />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Route>
+
+                    <Route path="/dashboard" element={<Navigate to="/app" replace />} />
+                    <Route path="/scanner" element={<Navigate to="/app/scan/message" replace />} />
                     <Route path="*" element={<NotFoundPage />} />
-                  </Route>
-
-                  <Route path="/dashboard" element={<Navigate to="/app" replace />} />
-                  <Route path="/scanner" element={<Navigate to="/app/scan/message" replace />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
+                  </Routes>
+                </Suspense>
               </ToastProvider>
             </ConfigProvider>
           </LocaleProvider>

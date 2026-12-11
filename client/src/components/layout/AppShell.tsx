@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { RouteFallback } from '../RouteFallback';
 import {
   BookOpen,
   ChevronDown,
@@ -313,7 +314,9 @@ export function AppShell() {
           </header>
 
           <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-            <Outlet />
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
           </main>
 
           <footer className="border-t border-white/5 px-6 py-5 text-center text-[0.7rem] text-slate-500">
