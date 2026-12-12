@@ -24,10 +24,15 @@ against, and the residual risks you should own when deploying.
 - Registration/login are rate-limited (`RL_AUTH`, default 20 per 15 minutes) keyed by user id
   when authenticated, otherwise by IP. The response does not reveal whether an email exists
   during login (`INVALID_CREDENTIALS` for both cases).
+- **Google sign-in** (optional) uses Google Identity Services. The browser receives a signed ID
+  token; the server verifies it with Google, pins the audience to `GOOGLE_CLIENT_ID`, requires a
+  verified email and rejects expired tokens. Only the public client ID is stored — no client
+  secret is kept or shipped. With no client ID the endpoint returns `503 GOOGLE_NOT_CONFIGURED`
+  and the UI never creates a session.
 
-**Residual risk:** there is no email verification, password reset or MFA. Adding those requires
-an email provider and additional rate-limited endpoints. Session tokens are bearer credentials —
-protect them like passwords.
+**Residual risk:** email/password users have no email verification, password reset or MFA. Adding
+those requires an email provider and additional rate-limited endpoints. Google sign-in only covers
+accounts that use it. Session tokens are bearer credentials — protect them like passwords.
 
 ## 2. CSRF and CORS
 
@@ -142,7 +147,7 @@ Every response sets:
 | `Cross-Origin-Resource-Policy` | `same-site` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 | `Content-Security-Policy` (API) | `default-src 'none'; frame-ancestors 'none'; base-uri 'none'` |
-| `Content-Security-Policy` (SPA) | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `Content-Security-Policy` (SPA) | `default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `Cache-Control` | `no-store` for API responses; long-lived immutable caching for hashed assets |
 | `Strict-Transport-Security` | Set in production (`max-age=31536000; includeSubDomains`) |
 

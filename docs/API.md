@@ -54,10 +54,14 @@ Capability flags only — never secrets.
     "dnsLookup": true,
     "tlsInspection": false,
     "dbDriver": "sqlite",
-    "authMode": "local"
+    "authMode": "local",
+    "googleClientId": null
   }
 }
 ```
+
+`googleClientId` is the public OAuth client ID (safe to expose) or `null` when Google sign-in is
+not configured. A non-null value means the sign-in page renders the real Google button.
 
 ---
 
@@ -80,6 +84,18 @@ Password: 8–200 chars, at least one letter and one number. Duplicate email →
 
 `200` → `{ user, token, expiresAt }`. Wrong password → `401 INVALID_CREDENTIALS`.
 Both register and login are rate-limited (`RL_AUTH` per 15 minutes per IP).
+
+### `POST /api/auth/google`
+
+```json
+{ "credential": "<Google ID token from Google Identity Services>", "locale": "en" }
+```
+
+`200` → `{ user, token, expiresAt }` plus the session cookie. The server verifies the token with
+Google, pins the audience to `GOOGLE_CLIENT_ID`, requires `email_verified`, and creates the account
+on first sign-in. Without `GOOGLE_CLIENT_ID` the endpoint returns
+`503 GOOGLE_NOT_CONFIGURED` (the UI shows "Not configured" and never fakes a session). An invalid
+or expired token → `401 GOOGLE_TOKEN_INVALID`.
 
 ### `POST /api/auth/logout`
 

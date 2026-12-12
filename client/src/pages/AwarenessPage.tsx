@@ -524,7 +524,16 @@ function ResourcesTab({ data }: { data: EducationPayload }) {
       </Card>
 
       <Card className="p-5 sm:p-6">
-        <SectionHeading eyebrow="Directory" title="Official resources" description="Only first-party government and regulator links." />
+        <SectionHeading
+          eyebrow="Directory"
+          title="Official resources"
+          description="Only first-party government and regulator links."
+          action={
+            <Link to="/emergency" className="btn btn-ghost text-xs">
+              Emergency directory <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        />
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {data.links.map((link) => (
             <a

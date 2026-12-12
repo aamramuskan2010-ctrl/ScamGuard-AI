@@ -15,7 +15,7 @@ Gemini / Google Safe Browsing / URLhaus / Supabase integrations. Missing credent
 > calls are implemented but cannot be exercised without your own API keys. No accuracy
 > figure is published because none has been measured on real-world traffic.
 >
-> **Live demo:** <https://scamguard-ai-rosy.vercel.app> — verified on 10 Dec 2026. The Vercel
+> **Live demo:** <https://scamguard-ai-rosy.vercel.app> — verified on 12 Dec 2026. The Vercel
 > deployment runs the same Express app in a container. It uses ephemeral SQLite storage and
 > disables OCR (see [Deployment](#deployment)); configure Supabase for durable data.
 >
@@ -99,10 +99,31 @@ Every report includes:
 - URL, email-header and Intel details when relevant.
 - PDF and JSON export (signed-in users).
 
+### Emergency response & reporting directory
+
+A dedicated page (`/emergency`, also `/app/emergency`) with the official Indian channels and
+rapid containment steps:
+
+- **Helpline 1930** — national financial-fraud helpline (Ministry of Home Affairs).
+- **[cybercrime.gov.in](https://cybercrime.gov.in)** — National Cyber Crime Reporting Portal for
+  financial and other cyber-fraud complaints.
+- **Chakshu — Sanchar Saathi** ([sancharsaathi.gov.in](https://sancharsaathi.gov.in)) — Department
+  of Telecommunications portal to report fraud calls/SMS/WhatsApp, check IMEI and block lost phones.
+- Escalation links (RBI Ombudsman, SEBI, CERT-In) and a "golden hour" checklist covering bank
+  freeze, credential rotation, evidence capture and identity protection.
+
+### Sign-in
+
+- **Email + password** sign-in always works with no setup (scrypt hashing, httpOnly sessions).
+- **Google sign-in** uses Google Identity Services and is enabled by setting only
+  `GOOGLE_CLIENT_ID` (no client secret). The server verifies the Google ID token and requires a
+  verified email. When the variable is unset the button renders a clear **"Not configured"**
+  state instead of a fake flow. See [Configuration](#configuration).
+
 ### Platform
 
 - All screens: landing, login, register, dashboard, five scanners, assistant, reports,
-  report detail, awareness hub, settings, plus a 404 page.
+  report detail, awareness hub, emergency directory, settings, plus a 404 page.
 - Guided safety assistant with a compact safe-markdown renderer; AI mode when Gemini is
   configured, otherwise a transparent rule-based guide with official sources.
 - Awareness hub: guides, knowledge-check quiz, safety checklist, official links.
@@ -157,11 +178,17 @@ All server variables are documented in [`.env.example`](./.env.example). The imp
 | `ENABLE_DNS_LOOKUP` | `true` | DNS resolution of inspected URLs |
 | `ENABLE_TLS_INSPECTION` | `false` | TLS certificate inspection (no HTTP request) |
 | `ENABLE_OCR` | `true` | Screenshot OCR endpoint |
+| `GOOGLE_CLIENT_ID` | — | Enables Google sign-in (Google Identity Services; no client secret) |
 | `SECURE_COOKIES` | `true` in production | Secure session cookie |
 | `TRUST_PROXY` | `false` | Trust `X-Forwarded-*` behind a proxy |
 
 Client (`client/.env`): `VITE_API_BASE` when the API is on another origin, `VITE_API_PROXY` for
 the dev proxy. Secrets must never be placed in `VITE_*` variables — they are bundled into the browser.
+
+**Google sign-in setup:** create an OAuth 2.0 **Web** client in Google Cloud Console →
+APIs & Credentials, add your origins (e.g. `http://localhost:5173` and your production domain) to
+*Authorized JavaScript origins*, then set `GOOGLE_CLIENT_ID` in the server environment. Only the
+public client ID is used; no client secret is stored or shipped.
 
 ---
 
@@ -234,14 +261,15 @@ the inspected URL).
 ## Testing and evaluation
 
 ```bash
-npm --prefix server test        # 28 tests: analysis golden set + API integration
+npm --prefix server test        # 30 tests: analysis golden set + API integration
 npm --prefix server run eval    # regenerates docs/EVALUATION.md
 npm run typecheck
 ```
 
 Coverage includes: phishing SMS, clean messages, lookalike URLs, SSRF rejection, email header
 mismatches, Hindi/Romanized Hindi/Telugu, prompt injection, masking, score thresholds, auth
-lifecycle, persistence, privacy mode, exports, uploads, assistant and education endpoints.
+lifecycle, Google sign-in unavailable/invalid states, persistence, privacy mode, exports, uploads,
+assistant and education endpoints.
 
 The evaluation matrix ([docs/EVALUATION.md](./docs/EVALUATION.md)) is generated from an
 18-case hand-labelled suite. It deliberately states that it is **not** a real-world accuracy
@@ -298,4 +326,6 @@ Production checklist: set `NODE_ENV=production`, `CLIENT_ORIGIN` to your real or
   regression aid, not a benchmark.
 
 India: if money was lost, contact your bank immediately, then report at
-[cybercrime.gov.in](https://cybercrime.gov.in) or call **1930**.
+[cybercrime.gov.in](https://cybercrime.gov.in) or call **1930**. Report fraud calls/SMS to
+[Chakshu on Sanchar Saathi](https://sancharsaathi.gov.in). The in-app
+[emergency directory](/emergency) collects these official channels.

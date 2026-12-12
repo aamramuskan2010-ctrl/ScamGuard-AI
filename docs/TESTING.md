@@ -37,13 +37,14 @@ Requirements: Node.js ≥ 22.5 (Node 24/26 recommended for unflagged `node:sqlit
 | Masking | OTP, PIN, card and account values are replaced in previews |
 | Empty input | Whitespace-only input is rejected with an error |
 
-### `server/tests/api.test.ts` — HTTP API (16 tests)
+### `server/tests/api.test.ts` — HTTP API (18 tests)
 
 | Area | Examples of assertions |
 | --- | --- |
 | Registration | 201, unique email, no `passwordHash` field, `httpOnly` + `SameSite=Lax` session cookie, working `/me` |
 | Registration errors | Duplicate email ⇒ `EMAIL_IN_USE`; weak password and malformed email ⇒ `VALIDATION_ERROR` |
 | Login | Correct password succeeds; wrong password ⇒ `INVALID_CREDENTIALS` |
+| Google sign-in | Without `GOOGLE_CLIENT_ID` ⇒ `503 GOOGLE_NOT_CONFIGURED` and no session cookie; a malformed credential ⇒ `400` |
 | Logout | Session revoked; `/api/auth/me` returns 401 afterwards |
 | Auth guard | History endpoints require a session ⇒ `AUTH_REQUIRED` |
 | Scan lifecycle | Signed-in message scan is persisted, then list/detail/stats, JSON/PDF export, delete all work |
@@ -91,7 +92,11 @@ bundle a built-in module. Do not replace it with a static value import.
 
 Run the app (`npm run dev:server` + `npm run dev:client`) and verify:
 
-- [ ] Landing page renders; navigation to all 13 screens works; unknown route shows 404.
+- [ ] Landing page renders; navigation to all screens works; unknown route shows 404.
+- [ ] Sign-in shows both options: a working email + password form and a Google button that is either
+      the real Google widget (when `GOOGLE_CLIENT_ID` is set) or an honest "Not configured" state.
+- [ ] `/emergency` and `/app/emergency` list Helpline 1930 (`tel:` link), cybercrime.gov.in and
+      Chakshu/Sanchar Saathi; outbound links open official sites in a new tab.
 - [ ] Register, logout, log back in; session survives a reload; `me` updates after editing settings.
 - [ ] Each scanner produces a report with score, level, evidence, provenance, techniques, reasoning,
       actions and limitations.
@@ -111,7 +116,7 @@ Run the app (`npm run dev:server` + `npm run dev:client`) and verify:
 
 ---
 
-## 4. Live deployment smoke test (10 Dec 2026, UI re-verified 11 Dec 2026)
+## 4. Live deployment smoke test (10 Dec 2026, UI re-verified 12 Dec 2026)
 
 Run against <https://scamguard-ai-rosy.vercel.app> after each deployment. All checks below were
 executed and passed on the date shown; re-run them rather than assuming they still hold.
@@ -120,7 +125,9 @@ executed and passed on the date shown; re-run them rather than assuming they sti
 | --- | --- |
 | `GET /api/health` | `200`, JSON status `ok` |
 | `GET /` and `GET /awareness` | `200`, same app shell (SPA fallback) |
-| Security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA |
+| `GET /emergency` | `200`, SPA shell; 1930 / cybercrime.gov.in / sancharsaathi.gov.in render |
+| Sign-in screen | Email + password form plus Google option (real widget or "Not configured") |
+| Security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA; CSP allows Google Identity Services |
 | Client navigation | Landing → Sign in, message scanner → URL scanner, `/app` → `/login?next=%2Fapp` all render; no React error |
 | Register → `/api/auth/me` | Session cookie accepted, user returned |
 | Phishing message | `99 / critical`, 10 evidence items, `ai.status=unavailable` |

@@ -80,6 +80,8 @@ export const authApi = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   login: (input: { email: string; password: string }) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+  google: (input: { credential: string; locale?: Language }) =>
+    request<AuthResponse>('/api/auth/google', { method: 'POST', body: JSON.stringify(input) }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   me: () => request<{ user: PublicUser }>('/api/auth/me'),
   update: (input: { name?: string; locale?: Language; storeContent?: boolean }) =>

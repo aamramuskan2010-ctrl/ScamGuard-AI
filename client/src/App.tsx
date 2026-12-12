@@ -33,6 +33,9 @@ const AssistantPage = lazy(() => import('./pages/AssistantPage').then((m) => ({ 
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const ReportDetailPage = lazy(() => import('./pages/ReportDetailPage').then((m) => ({ default: m.ReportDetailPage })));
 const AwarenessPage = lazy(() => import('./pages/AwarenessPage').then((m) => ({ default: m.AwarenessPage })));
+const EmergencyDirectoryPage = lazy(() =>
+  import('./pages/EmergencyDirectoryPage').then((m) => ({ default: m.EmergencyDirectoryPage })),
+);
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
@@ -59,6 +62,7 @@ export default function App() {
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
                     <Route path="/awareness" element={<AwarenessPage standalone />} />
+                    <Route path="/emergency" element={<EmergencyDirectoryPage standalone />} />
 
                     <Route path="/app" element={<AppShell />}>
                       <Route
@@ -76,6 +80,7 @@ export default function App() {
                       <Route path="scan/offer" element={<OfferScannerPage />} />
                       <Route path="assistant" element={<AssistantPage />} />
                       <Route path="awareness" element={<AwarenessPage />} />
+                      <Route path="emergency" element={<EmergencyDirectoryPage />} />
                       <Route
                         path="reports"
                         element={

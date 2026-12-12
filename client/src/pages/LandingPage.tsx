@@ -110,6 +110,7 @@ export function LandingPage() {
             <a href="#how" className="nav-link px-3 py-2 text-sm">How it works</a>
             <a href="#explain" className="nav-link px-3 py-2 text-sm">Explainability</a>
             <Link to="/awareness" className="nav-link px-3 py-2 text-sm">Awareness</Link>
+            <Link to="/emergency" className="nav-link px-3 py-2 text-sm">Emergency help</Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -361,6 +362,9 @@ export function LandingPage() {
                   <a href="tel:1930" className="btn btn-ghost text-xs">
                     Call 1930
                   </a>
+                  <Link to="/emergency" className="btn btn-ghost text-xs">
+                    Full response directory <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
               <Card className="p-5">
@@ -395,6 +399,7 @@ export function LandingPage() {
             <a href="https://www.rbi.org.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300">RBI</a>
             <a href="https://www.sebi.gov.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300">SEBI</a>
             <Link to="/awareness" className="hover:text-slate-300">Awareness</Link>
+            <Link to="/emergency" className="hover:text-slate-300">Emergency directory</Link>
             <span className="text-slate-600">Helpline 1930</span>
           </div>
         </div>

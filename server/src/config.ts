@@ -63,6 +63,10 @@ export const config = {
     sessionTtlDays: int(process.env.SESSION_TTL_DAYS, 30),
     cookieName: 'sg_session',
     secureCookies: bool(process.env.SECURE_COOKIES, isProd),
+    // Google Identity Services only needs the public client ID. The browser
+    // receives an ID token and the server verifies it with Google; no client
+    // secret is stored or shipped.
+    googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
   },
   rateLimits: {
     authPer15Min: int(process.env.RL_AUTH, 20),
@@ -88,6 +92,7 @@ export type PublicConfig = {
   tlsInspection: boolean;
   dbDriver: 'sqlite' | 'supabase';
   authMode: 'local';
+  googleClientId: string | null;
 };
 
 export function publicConfig(): PublicConfig {
@@ -103,5 +108,6 @@ export function publicConfig(): PublicConfig {
     tlsInspection: config.urlInspection.tlsInspection,
     dbDriver: config.dbDriver,
     authMode: 'local',
+    googleClientId: config.auth.googleClientId || null,
   };
 }

@@ -38,6 +38,63 @@ const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+const googleSchema = z.object({
+  credential: z.string().trim().min(20, 'Missing Google credential.').max(8192),
+  locale: z.enum(['en', 'hi', 'te']).optional(),
+});
+
+const GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
+
+/**
+ * Verifies a Google Identity Services ID token server-side. Google's tokeninfo
+ * endpoint checks the signature and expiry; we additionally pin the audience to
+ * this deployment's client ID and require a verified email.
+ */
+async function verifyGoogleCredential(credential: string): Promise<{ email: string; name: string }> {
+  const clientId = config.auth.googleClientId;
+  if (!clientId) {
+    throw new HttpError(
+      503,
+      'GOOGLE_NOT_CONFIGURED',
+      'Google sign-in is not configured on this server. Use email and password instead.',
+    );
+  }
+
+  let payload: Record<string, unknown>;
+  try {
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      throw new HttpError(401, 'GOOGLE_TOKEN_INVALID', 'Google could not verify this sign-in. Please try again.');
+    }
+    payload = (await response.json()) as Record<string, unknown>;
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    throw new HttpError(503, 'GOOGLE_UNAVAILABLE', 'Google sign-in is temporarily unavailable. Try email sign-in instead.');
+  }
+
+  const expired = Number(payload.exp) * 1000 < Date.now();
+  if (
+    String(payload.aud ?? '') !== clientId ||
+    !GOOGLE_ISSUERS.has(String(payload.iss ?? '')) ||
+    String(payload.email_verified ?? '') !== 'true' ||
+    expired
+  ) {
+    throw new HttpError(401, 'GOOGLE_TOKEN_INVALID', 'This Google sign-in could not be verified. Please try again.');
+  }
+
+  const email = String(payload.email ?? '').trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(401, 'GOOGLE_EMAIL_UNAVAILABLE', 'Google did not share a verified email address for this account.');
+  }
+
+  const rawName = typeof payload.name === 'string' ? payload.name.trim() : '';
+  const name = (rawName || email.split('@')[0] || 'ScamGuard user').replace(/\s+/g, ' ').slice(0, 80);
+  return { email, name };
+}
+
 const authLimiter = rateLimit({ max: config.rateLimits.authPer15Min, windowMs: 15 * 60_000, scope: 'auth' });
 
 router.post('/register', authLimiter, async (req, res, next) => {
@@ -77,6 +134,44 @@ router.post('/login', authLimiter, async (req, res, next) => {
     if (!ok || !user) {
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
     }
+    await store.deleteExpiredSessions(new Date().toISOString());
+    const session = await createSession(user.id);
+    setSessionCookie(res, session.token, session.expiresAt);
+    res.json({ user: publicUser(user), token: session.token, expiresAt: session.expiresAt.toISOString() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/google', authLimiter, async (req, res, next) => {
+  try {
+    const body = parseWith(googleSchema, req.body);
+    const profile = await verifyGoogleCredential(body.credential);
+    const store = await getStore();
+
+    let user = await store.findUserByEmail(profile.email);
+    if (!user) {
+      const created = {
+        id: crypto.randomUUID(),
+        email: profile.email,
+        // Google-verified accounts get an unguessable password hash: they sign in
+        // with Google, never with a password. Linking a password later stays possible.
+        passwordHash: hashPassword(crypto.randomBytes(32).toString('hex')),
+        name: profile.name,
+        locale: body.locale ?? 'en',
+        storeContent: true,
+        createdAt: new Date().toISOString(),
+      };
+      try {
+        await store.createUser(created);
+        user = created;
+      } catch (err) {
+        // A concurrent first sign-in may have created the same email already.
+        user = await store.findUserByEmail(profile.email);
+        if (!user) throw err;
+      }
+    }
+
     await store.deleteExpiredSessions(new Date().toISOString());
     const session = await createSession(user.id);
     setSessionCookie(res, session.token, session.expiresAt);

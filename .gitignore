@@ -8,6 +8,9 @@ api/.vercel/
 .env.local
 .env.*.local
 data/
+# Keep source data files (e.g. server/src/data/education.ts) while ignoring runtime DBs.
+!server/src/data/
+!server/src/data/**
 .tmp-test-data/
 *.db
 *.db-journal

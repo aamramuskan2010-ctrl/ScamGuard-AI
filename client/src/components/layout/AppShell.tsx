@@ -10,6 +10,7 @@ import {
   ImageIcon,
   Languages,
   LayoutDashboard,
+  LifeBuoy,
   Link2,
   LogOut,
   MailWarning,
@@ -38,6 +39,7 @@ const NAV = [
   { to: '/app/scan/screenshot', label: 'Screenshot scanner', icon: ImageIcon },
   { to: '/app/scan/offer', label: 'Offer scanner', icon: Gift },
   { to: '/app/assistant', label: 'Safety assistant', icon: MessagesSquare },
+  { to: '/app/emergency', label: 'Emergency directory', icon: LifeBuoy },
   { to: '/app/reports', label: 'Reports & history', icon: History, requiresAuth: true },
   { to: '/app/awareness', label: 'Awareness hub', icon: GraduationCap },
   { to: '/app/settings', label: 'Settings', icon: Settings, requiresAuth: true },
@@ -324,7 +326,11 @@ export function AppShell() {
             <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:underline">
               cybercrime.gov.in
             </a>{' '}
-            or call <span className="font-semibold text-slate-300">1930</span>.
+            or call <span className="font-semibold text-slate-300">1930</span>. See the{' '}
+            <Link to="/app/emergency" className="text-blue-300 hover:underline">
+              emergency directory
+            </Link>
+            .
           </footer>
         </div>
       </div>

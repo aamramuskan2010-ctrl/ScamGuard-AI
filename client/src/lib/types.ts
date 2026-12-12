@@ -157,6 +157,7 @@ export interface PublicConfig {
   tlsInspection: boolean;
   dbDriver: 'sqlite' | 'supabase';
   authMode: string;
+  googleClientId: string | null;
 }
 
 export interface AssistantReply {

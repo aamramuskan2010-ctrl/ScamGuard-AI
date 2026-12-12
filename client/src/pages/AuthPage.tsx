@@ -14,6 +14,7 @@ import {
   User,
 } from '../components/icons';
 import { Button, Card, Field, Input, Select } from '../components/ui';
+import { GoogleSignIn } from '../components/GoogleSignIn';
 import { useAuth } from '../context/AuthContext';
 import { useLocale, LANGUAGE_LABELS } from '../context/LocaleContext';
 import { useToast } from '../context/ToastContext';
@@ -126,7 +127,16 @@ export function LoginPage() {
       <h2 className="text-xl font-bold text-white">Sign in</h2>
       <p className="mt-1 text-sm text-slate-400">Access your saved reports and dashboard.</p>
 
-      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+      <div className="mt-6 space-y-3">
+        <GoogleSignIn next={next} />
+        <div className="flex items-center gap-3 text-[0.68rem] font-semibold uppercase tracking-wide text-slate-600">
+          <span className="h-px flex-1 bg-white/10" />
+          or continue with email
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
         <Field label="Email address" htmlFor="email">
           <Input
             id="email"
@@ -236,7 +246,16 @@ export function RegisterPage() {
       <h2 className="text-xl font-bold text-white">Create your account</h2>
       <p className="mt-1 text-sm text-slate-400">Free, private, and built around explainable evidence.</p>
 
-      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+      <div className="mt-6 space-y-3">
+        <GoogleSignIn next={next} />
+        <div className="flex items-center gap-3 text-[0.68rem] font-semibold uppercase tracking-wide text-slate-600">
+          <span className="h-px flex-1 bg-white/10" />
+          or sign up with email
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
         <Field label="Your name" htmlFor="name">
           <div className="relative">
             <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />

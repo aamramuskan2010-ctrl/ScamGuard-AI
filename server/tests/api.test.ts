@@ -89,6 +89,21 @@ describe('auth API', () => {
     expect((await agent.get('/api/auth/me')).status).toBe(401);
   });
 
+  it('reports Google sign-in as unavailable when no client ID is configured', async () => {
+    const res = await request(app)
+      .post('/api/auth/google')
+      .send({ credential: 'x'.repeat(64), locale: 'en' });
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('GOOGLE_NOT_CONFIGURED');
+    // Honest failure: no session cookie is issued without verified credentials.
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('rejects a malformed Google credential before calling Google', async () => {
+    const res = await request(app).post('/api/auth/google').send({ credential: 'short' });
+    expect(res.status).toBe(400);
+  });
+
   it('requires authentication for history endpoints', async () => {
     const res = await request(app).get('/api/history');
     expect(res.status).toBe(401);
@@ -281,6 +296,7 @@ describe('assistant and education API', () => {
       ocrEnabled: false,
       dbDriver: 'sqlite',
       authMode: 'local',
+      googleClientId: null,
     });
     const serialized = JSON.stringify(res.body);
     expect(serialized).not.toMatch(/apiKey|serviceRole|password/i);

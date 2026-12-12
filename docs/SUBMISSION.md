@@ -1,6 +1,6 @@
 # Competition submission checklist
 
-Status captured on **11 Dec 2026** (live deployment verified 10 Dec 2026). Re-verify dated
+Status captured on **12 Dec 2026** (live deployment re-verified 12 Dec 2026). Re-verify dated
 results before submitting; do not mark an item complete if the live check fails.
 
 ## Identity
@@ -18,14 +18,15 @@ results before submitting; do not mark an item complete if the live check fails.
 | Area | Result |
 | --- | --- |
 | TypeScript | Server and client typecheck pass |
-| Unit/API tests | **28/28 pass** (`npm test`) |
+| Unit/API tests | **30/30 pass** (`npm test`) |
 | Internal evaluation | **18/18 correct** on the golden set (100% precision/recall/F1; regression aid only, not a real-world benchmark) |
 | Production build | Server `dist/` + client `dist/` build successfully |
 | Route code splitting | Entry ~237 kB (73 kB gzip); dashboard isolated at ~419 kB (115 kB gzip); per-page lazy chunks |
 | Live health | `GET /api/health` → `200` JSON |
-| Live SPA | `/` and `/awareness` → `200` app shell |
-| Live security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA |
-| Live auth | Register, session, `/api/auth/me`, wrong password `401` |
+| Live SPA | `/`, `/awareness`, `/emergency` → `200` app shell |
+| Live security headers | HSTS, `nosniff`, `DENY`, `no-referrer`, CSP on API and SPA (Google Identity Services allowed) |
+| Live auth | Register, session, `/api/auth/me`, wrong password `401`; sign-in offers email + Google |
+| Live emergency directory | 1930 `tel:` link, cybercrime.gov.in, Chakshu/Sanchar Saathi links render |
 | Live scanning | Phishing `99/critical`; benign `8/low`; URL `17/low` with DNS resolved |
 | Live persistence | History and report detail readable in the same instance |
 | Live failure paths | Unknown API `404`; unauthenticated history `401`; cross-origin write `403`; invalid/private URL `400`; OCR off `503` |
@@ -41,6 +42,9 @@ results before submitting; do not mark an item complete if the live check fails.
 | Gemini AI | **Unavailable** | No `GEMINI_API_KEY`; reports say so |
 | Google Safe Browsing | **Unavailable** | No `GOOGLE_SAFE_BROWSING_KEY` |
 | URLhaus | **Unavailable** | Requires abuse.ch `URLHAUS_AUTH_KEY` |
+| Google sign-in | **Unavailable until configured** | Set `GOOGLE_CLIENT_ID` (public, no secret); UI shows "Not configured" otherwise |
+| Email + password sign-in | **Live** | scrypt hashing, httpOnly sessions |
+| Emergency reporting directory | **Live** | Official 1930 / cybercrime.gov.in / Chakshu–Sanchar Saathi links |
 | Screenshot OCR | **Disabled on Vercel** | Tesseract cannot persist language data; enabled by default off-Vercel |
 | PDF export | **Live** | Same-origin authenticated download |
 | Docker image | **Not built here** | Docker is not installed on the verification machine |
@@ -52,9 +56,11 @@ results before submitting; do not mark an item complete if the live check fails.
 - [x] Feature-complete SPA and API
 - [x] Deterministic, explainable scoring with evidence provenance
 - [x] Auth, sessions, privacy mode, history, exports
+- [x] Email + password sign-in, plus optional Google sign-in with an honest "Not configured" state
+- [x] Emergency scam-response & reporting directory (1930, cybercrime.gov.in, Chakshu–Sanchar Saathi)
 - [x] English/Hindi/Telugu output
 - [x] Honest `unavailable` states for unconfigured integrations
-- [x] Strict typecheck and 28 passing tests
+- [x] Strict typecheck and 30 passing tests
 - [x] Production build and route-level code splitting
 - [x] Live Vercel deployment verified end-to-end
 - [x] No secrets in served bundles or git history
