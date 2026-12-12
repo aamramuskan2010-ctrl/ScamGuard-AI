@@ -38,8 +38,9 @@ on the deterministic engine and reports integrations as unavailable.
 
 Vercel project environment variables set for production: `PORT`, `DATA_DIR=/tmp/scamguard`,
 `ENABLE_OCR=false`, `TRUST_PROXY=true`, `SECURE_COOKIES=true`, `CLIENT_ORIGIN`, plus optional
-intel toggles. Gemini, Safe Browsing, URLhaus Auth-Key and Supabase credentials are not
-configured, so those integrations correctly report `unavailable`.
+intel toggles. Gemini, Safe Browsing, URLhaus Auth-Key, Supabase and `GOOGLE_CLIENT_ID` are not
+configured, so those integrations correctly report `unavailable` and the sign-in page shows Google
+as "Not configured" while email + password keeps working.
 
 ---
 
@@ -235,6 +236,7 @@ See [`.env.example`](../.env.example) for the full list. Minimum for a public de
 | `ENABLE_DNS_LOOKUP` | `true` | DNS-only check of inspected hosts |
 | `ENABLE_TLS_INSPECTION` | `false` | Certificate handshake; no HTTP request |
 | `ENABLE_OCR` | `true` | Screenshot scanning |
+| `GOOGLE_CLIENT_ID` | — | Google sign-in (public OAuth client ID; no secret). UI shows "Not configured" when unset |
 
 After changing env values, restart the process; config is read once at startup.
 
